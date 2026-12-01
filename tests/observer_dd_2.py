@@ -47,7 +47,7 @@ try:
         ok('0b 解密到本地生成的 index', wait("TING.st === 'ok'"), ev("TING.st"))
 
         # ===== 1. 新字段 qo：讲解段都有、跟背段没有；换算成秒在合理位置 =====
-        st = ev("""(() => { const S = TING.idx.segs, talk = S.filter(s => s.kind !== 'recite'), rc = S.filter(s => s.kind === 'recite');
+        st = ev("""(() => { const S = TING.idx.segs, talk = S.filter(s => s.kind !== 'recite' && s.kind !== 'nudge'), rc = S.filter(s => s.kind === 'recite');
           const s = Object.assign({}, S.find(x => x.id === 'dl-01'), {start: 100}), T = tingQT(s);
           const fake = Object.assign({}, rc[0], {qo: {h: 10, q: 20, a: 30}});
           return {talk: talk.length, talkQO: talk.filter(tingQO).length, rcQO: rc.filter(tingQO).length, fakeRc: tingQO(fake), T, dur: s.dur, size: s.size, qo: s.qo,
