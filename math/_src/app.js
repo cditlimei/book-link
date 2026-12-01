@@ -68,6 +68,7 @@ function load() {
   if (!DB.queue) DB.queue = [];
   if (!DB.facts) DB.facts = [];
   if (!DB.boss) DB.boss = {};
+  if (!DB.hard) DB.hard = {};   /* 每日一道中档题记录（hard_app.js） */
   if (!DB.profile) DB.profile = fresh().profile;
   save();
 }
@@ -436,7 +437,10 @@ function esc(s) { return ('' + s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); 
    判定走 parseVal，两种负号都吃，所以这层纯显示、不影响对错。 */
 function sup(s) {
   return ('' + s)
+    .replace(/\^\(([^()]+)\)/g, '<sup>$1</sup>')     /* x^(m+1) → 上标 m+1（中档题同类项题，2026-12-01） */
+    .replace(/\^\|([^|]+)\|/g, '<sup>|$1|</sup>')   /* x^|m| */
     .replace(/\^(-?\d+)/g, '<sup>$1</sup>')
+    .replace(/\^([a-z])/g, '<sup>$1</sup>')
     .replace(/(^|[\s=(（+×÷,，：|])-(\d)/g, '$1−$2');
 }
 function ans(s) { return sup(esc(s)); }
@@ -710,6 +714,9 @@ function viewToday(m) {
     m.appendChild(el('div', 'gains', '<div class="eyebrow">今天守住了</div>'
       + '<div class="sub">没有退步。基础题稳住不掉，本来就是这个阶段该拿到的东西。</div>'));
   }
+
+  /* 每日一道中档题（hard_app.js） */
+  if (typeof hardCard === 'function') hardCard(m, log);
 
   /* 本周挑战 */
   if (!log.mini && wi.phase === 'term') {
@@ -1012,6 +1019,8 @@ function viewTonight(m) {
     });
   }
 
+  if (typeof hardTonight === 'function') hardTonight(m);   /* 中档题：让他讲第一步为什么 */
+
   const tip = el('div', 'card');
   tip.innerHTML = '<div class="eyebrow">四条底线</div><ol class="q2">'
     + '<li>不说「这么简单都不会」。他的问题是小学没打牢，不是不聪明。</li>'
@@ -1067,6 +1076,7 @@ function viewData(m) {
     + '到 90% 且累计 ≥75%、做过 ≥15 题才升 L3。升保守降灵敏，避免把他砸崩。</div>';
   c2.innerHTML = h2;
   m.appendChild(c2);
+  if (typeof hardDataCard === 'function') hardDataCard(m);
 }
 
 function viewSet(m) {
